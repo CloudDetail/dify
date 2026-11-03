@@ -2,6 +2,7 @@
 import { usePathname, useSearchParams } from 'next/navigation'
 import s from './index.module.css'
 import classNames from '@/utils/classnames'
+import { isAlertEmbed } from '@/utils/alert-embed'
 
 type HeaderWrapperProps = {
   children: React.ReactNode
@@ -15,8 +16,7 @@ const HeaderWrapper = ({
   const isBordered = ['/apps', '/datasets', '/datasets/create', '/tools'].includes(pathname)
 
   // Per-page presentation only: never persist this flag across admin/alert tabs.
-  const isAlertPage = /^\/app\/[^/]+\/(?:logs\/[^/]+|run-once)\/?$/.test(pathname)
-  if (isAlertPage && searchParams.get('embed') === 'alert')
+  if (isAlertEmbed(pathname, searchParams.get('embed')))
     return null
 
   return (

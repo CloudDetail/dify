@@ -11,7 +11,7 @@ const translation = {
     network: 'Network metrics',
     memory: 'Memory metrics',
     topology: 'Topology structure',
-    alert: 'Alert events',
+    alert: 'Fault events',
     log: 'Log data',
     custom: 'Custom query return data',
     metric: 'Metric Line Chart',

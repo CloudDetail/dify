@@ -37,7 +37,7 @@ export default function AppSelector({ appItems, curApp }: IAppSelectorProps) {
               text-[#1C64F2] hover:bg-[#EBF5FF]
             "
           >
-            {curApp?.name}
+            {curApp?.name.replace(/告警/g, '故障')}
             <ChevronDownIcon
               className="w-3 h-3 ml-1"
               aria-hidden="true"
@@ -73,7 +73,7 @@ export default function AppSelector({ appItems, curApp }: IAppSelectorProps) {
                           <Indicator />
                         </div>
                       </div>
-                      {app.name}
+                      {app.name.replace(/告警/g, '故障')}
                     </div>
                   </Menu.Item>
                 ))

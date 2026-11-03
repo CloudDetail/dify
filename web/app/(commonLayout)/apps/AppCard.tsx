@@ -325,8 +325,8 @@ const AppCard = ({ app, onRefresh }: AppCardProps) => {
           </div>
           <div className="grow w-0 py-[1px]">
             <div className="flex items-center text-sm leading-5 font-semibold text-text-secondary">
-              <div className="truncate" title={app.name}>
-                {app.name}
+              <div className="truncate" title={app.name.replace(/告警/g, '故障')}>
+                {app.name.replace(/告警/g, '故障')}
               </div>
             </div>
             <div className="flex items-center text-[10px] leading-[18px] text-text-tertiary font-medium">
@@ -373,9 +373,9 @@ const AppCard = ({ app, onRefresh }: AppCardProps) => {
               tags.length ? 'line-clamp-2' : 'line-clamp-4',
               'group-hover:line-clamp-2',
             )}
-            title={app.description}
+            title={app.description?.replace(/告警/g, '故障')}
           >
-            {app.description}
+            {app.description?.replace(/告警/g, '故障')}
           </div>
         </div>
         <div

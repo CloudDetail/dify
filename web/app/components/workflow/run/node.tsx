@@ -57,6 +57,7 @@ const NodePanel: FC<Props> = ({
     doSetCollapseState(state)
   }, [hideProcessDetail])
   const { t } = useTranslation()
+  const displayTitle = nodeInfo.title?.replace(/告警/g, '故障')
 
   const getTime = (time: number) => {
     if (time < 1)
@@ -107,7 +108,7 @@ const NodePanel: FC<Props> = ({
           <div className={cn(
             'grow text-text-secondary system-xs-semibold-uppercase truncate',
             hideInfo && '!text-xs',
-          )} title={nodeInfo.title}>{nodeInfo.title}</div>
+          )} title={displayTitle}>{displayTitle}</div>
           {nodeInfo.status !== 'running' && !hideInfo && (
             <div className='shrink-0 text-text-tertiary system-xs-regular'>{nodeInfo.execution_metadata?.total_tokens ? `${getTokenCount(nodeInfo.execution_metadata?.total_tokens || 0)} tokens · ` : ''}{`${getTime(nodeInfo.elapsed_time || 0)}`}</div>
           )}

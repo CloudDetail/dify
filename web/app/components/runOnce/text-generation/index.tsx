@@ -289,7 +289,7 @@ const TextGeneration: FC<IMainProps> = ({
         ? {
           app_id: installedAppInfo?.id,
           site: {
-            title: installedAppInfo?.app.name,
+            title: installedAppInfo?.app.name?.replace(/告警/g, '故障'),
             prompt_public: false,
             copyright: '',
             icon: installedAppInfo?.app.icon,

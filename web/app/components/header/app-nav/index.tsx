@@ -91,7 +91,7 @@ const AppNav = () => {
           icon: app.icon,
           icon_background: app.icon_background,
           icon_url: app.icon_url,
-          name: app.name,
+          name: app.name.replace(/告警/g, '故障'),
           mode: app.mode,
           link,
         }
@@ -106,7 +106,7 @@ const AppNav = () => {
       const newNavItems = produce(navItems, (draft: NavItem[]) => {
         navItems.forEach((app, index) => {
           if (app.id === appDetail.id)
-            draft[index].name = appDetail.name
+            draft[index].name = appDetail.name.replace(/告警/g, '故障')
         })
       })
       setNavItems(newNavItems)
@@ -122,7 +122,7 @@ const AppNav = () => {
         text={t('common.menus.apps')}
         activeSegment={['apps', 'app']}
         link='/apps'
-        curNav={appDetail}
+        curNav={appDetail ? { ...appDetail, name: appDetail.name.replace(/告警/g, '故障') } : appDetail}
         navs={navItems}
         createText={t('common.menus.newApp')}
         onCreate={openModal}

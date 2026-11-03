@@ -1,3 +1,4 @@
+import useTheme from '@/hooks/use-theme'
 import React, { memo, useEffect, useRef, useState } from 'react'
 import ReactECharts from 'echarts-for-react'
 import { useTranslation } from 'react-i18next'
@@ -72,6 +73,7 @@ export const YValueMinInterval = {
 const LineChart = (props: LineChartProps) => {
   const { data, unit } = props
   const { t } = useTranslation()
+  const { theme } = useTheme()
   const chartRef = useRef(null)
   const convertYValue = (value: number) => {
     switch (unit) {
@@ -240,6 +242,7 @@ const LineChart = (props: LineChartProps) => {
     <ReactECharts
       ref={chartRef}
       option={option}
+      theme={theme === 'dark' ? 'dark' : undefined}
       style={{ height: '200px', width: '100%' }}
     />
   )

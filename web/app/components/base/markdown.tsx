@@ -7,10 +7,11 @@ import RehypeKatex from 'rehype-katex'
 import RemarkGfm from 'remark-gfm'
 import RehypeRaw from 'rehype-raw'
 import SyntaxHighlighter from 'react-syntax-highlighter'
-import { atelierHeathLight } from 'react-syntax-highlighter/dist/esm/styles/hljs'
+import { atelierHeathLight, atomOneDark } from 'react-syntax-highlighter/dist/esm/styles/hljs'
 import { Component, memo, useMemo, useRef, useState } from 'react'
 import { flow } from 'lodash-es'
 import cn from '@/utils/classnames'
+import useTheme from '@/hooks/use-theme'
 import CopyBtn from '@/app/components/base/copy-btn'
 import SVGBtn from '@/app/components/base/svg'
 import Flowchart from '@/app/components/base/mermaid'
@@ -101,6 +102,8 @@ export function PreCode(props: { children: any }) {
 // or use the non-minified dev environment for full errors and additional helpful warnings.
 
 const CodeBlock: any = memo(({ inline, className, children, ...props }) => {
+  const { theme } = useTheme()
+  const dark = theme === 'dark'
   const [isSVG, setIsSVG] = useState(true)
   const match = /language-(\w+)/.exec(className || '')
   const language = match?.[1]
@@ -124,7 +127,7 @@ const CodeBlock: any = memo(({ inline, className, children, ...props }) => {
       return (
         <div style={{ minHeight: '350px', minWidth: '100%', overflowX: 'scroll' }}>
           <ErrorBoundary>
-            <ReactEcharts option={chartData} style={{ minWidth: '700px' }} />
+            <ReactEcharts theme={dark ? 'dark' : undefined} option={dark ? { ...chartData, backgroundColor: 'transparent' } : chartData} style={{ minWidth: '700px' }} />
           </ErrorBoundary>
         </div>
       )
@@ -140,10 +143,10 @@ const CodeBlock: any = memo(({ inline, className, children, ...props }) => {
       return (
         <SyntaxHighlighter
           {...props}
-          style={atelierHeathLight}
+          style={dark ? atomOneDark : atelierHeathLight}
           customStyle={{
             paddingLeft: 12,
-            backgroundColor: '#fff',
+            backgroundColor: dark ? '#1a2435' : '#fff',
           }}
           language={match?.[1]}
           showLineNumbers
@@ -153,7 +156,7 @@ const CodeBlock: any = memo(({ inline, className, children, ...props }) => {
         </SyntaxHighlighter>
       )
     }
-  }, [language, match, props, children, chartData, isSVG])
+  }, [language, match, props, children, chartData, isSVG, dark])
 
   if (inline || !match)
     return <code {...props} className={className}>{children}</code>

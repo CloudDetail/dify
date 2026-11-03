@@ -3,6 +3,7 @@ import type { FC } from 'react'
 import Editor, { loader } from '@monaco-editor/react'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import Base from '../base'
+import useTheme from '@/hooks/use-theme'
 import cn from '@/utils/classnames'
 import { CodeLanguage } from '@/app/components/workflow/nodes/code/types'
 import {
@@ -72,6 +73,7 @@ const CodeEditor: FC<Props> = ({
   className,
   tip,
 }) => {
+  const { theme: appearance } = useTheme()
   const [isFocus, setIsFocus] = React.useState(false)
   const [isMounted, setIsMounted] = React.useState(false)
   const minHeight = height || 200
@@ -134,7 +136,19 @@ const CodeEditor: FC<Props> = ({
       },
     })
 
-    monaco.editor.setTheme('default-theme') // Fix: sometimes not load the default theme
+    monaco.editor.defineTheme('ecloud-dark', {
+      base: 'vs-dark',
+      inherit: true,
+      rules: [],
+      colors: {
+        'editor.background': '#1a2435',
+        'editor.foreground': '#ccdaf0',
+        'editorLineNumber.foreground': '#7c90af',
+        'editor.selectionBackground': '#275c9e',
+      },
+    })
+
+    monaco.editor.setTheme(appearance === 'dark' ? 'ecloud-dark' : 'default-theme') // Fix: sometimes not load the default theme
 
     onMount?.(editor, monaco)
     setIsMounted(true)
@@ -152,6 +166,9 @@ const CodeEditor: FC<Props> = ({
   })()
 
   const theme = (() => {
+    if (appearance === 'dark')
+      return 'ecloud-dark'
+
     if (noWrapper)
       return 'default-theme'
 

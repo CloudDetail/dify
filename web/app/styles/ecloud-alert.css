@@ -1,0 +1,50 @@
+/* Only the customer analysis iframe uses these delivery colors. */
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] {
+  --color-background-body: #0b1524;
+  --color-background-default: #232c3b;
+  --color-background-default-subtle: #1a2435;
+  --color-background-neutral-subtle: #1a2435;
+  --color-background-default-dimmed: #293952;
+  --color-background-default-hover: #293952;
+  --color-components-panel-bg: #232c3b;
+  --color-components-panel-bg-alt: #1a2435;
+  --color-components-panel-border: #394b66;
+  --color-components-panel-border-subtle: #2c3a50;
+  --color-components-panel-on-panel-item-bg: #293952;
+  --color-components-panel-on-panel-item-bg-hover: #3f5372;
+  --color-text-primary: #ccdaf0;
+  --color-text-secondary: #a9bfdf;
+  --color-text-tertiary: #7c90af;
+  --color-text-quaternary: #60738f;
+  --color-text-accent: #3887ff;
+  --color-divider-regular: #394b66;
+  --color-divider-subtle: #2c3a50;
+  --color-app-detail-bg: #0b1524;
+  color: #ccdaf0;
+  background: #0b1524;
+}
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] body {
+  color: #ccdaf0;
+  background: #0b1524;
+}
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] :is(.text-gray-800, .text-gray-900) { color: #ccdaf0; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] :is(.text-gray-500, .text-gray-600, .text-gray-700) { color: #a9bfdf; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] :is(.bg-white, .bg-gray-50, .bg-gray-100) { background-color: #232c3b; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] :is(.border-gray-100, .border-gray-200, .border-gray-300) { border-color: #394b66; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] .llm-output-body { background: #1a3458; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] .markdown-body {
+  color-scheme: dark;
+  color: #ccdaf0;
+  --color-fg-default: #ccdaf0;
+  --color-fg-muted: #a9bfdf;
+  --color-fg-subtle: #7c90af;
+  --color-canvas-default: transparent;
+  --color-canvas-subtle: #1a2435;
+  --color-border-default: #394b66;
+  --color-border-muted: #2c3a50;
+  --color-neutral-muted: #293952;
+  --color-accent-fg: #6da7ff;
+  --color-accent-emphasis: #3887ff;
+}
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] .markdown-body :is(pre, .highlight pre) { background: #1a2435; }
+html[data-apo-appearance='ecloud-alert'][data-theme='dark'] .markdown-body a { color: #6da7ff; }
