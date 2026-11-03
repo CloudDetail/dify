@@ -40,7 +40,10 @@ class ToolTransformService:
         url_prefix = URL(dify_config.CONSOLE_API_URL) / "console" / "api" / "workspaces" / "current" / "tool-provider"
 
         if provider_type == ToolProviderType.BUILT_IN.value:
-            return str(url_prefix / "builtin" / provider_name / "icon")
+            icon_version = (
+                "?v=apo-tools-20261022" if provider_name in {"apo_select", "apo_analysis", "apo_rule"} else ""
+            )
+            return str(url_prefix / "builtin" / provider_name / "icon") + icon_version
         elif provider_type in {ToolProviderType.API.value, ToolProviderType.WORKFLOW.value}:
             try:
                 if isinstance(icon, str):

@@ -402,7 +402,7 @@ workflow:
         - id: '1748308921189'
           name: 其他
         desc: ''
-        instruction: '根据你的判断和知识库检索结果对告警进行分类。优先根据知识库检索结果分类，若检索结果没有与告警直接相关的内容，则根据你的判断来分类。
+        instruction: '根据你的判断和知识库检索结果对故障进行分类。优先根据知识库检索结果分类，若检索结果没有与故障直接相关的内容，则根据你的判断来分类。
 
           知识库检索结果：{{#1758693702081.text#}}'
         instructions: ''
@@ -464,7 +464,7 @@ workflow:
     - data:
         desc: ''
         selected: false
-        template: 暂不支持的告警类型{{ alert }}
+        template: 暂不支持的故障类型{{ alert }}
         title: 暂不支持
         type: template-transform
         variables:

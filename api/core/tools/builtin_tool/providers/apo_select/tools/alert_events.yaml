@@ -3,11 +3,11 @@ identity:
   author: APO
   label:
     en_US: Query alert events
-    zh_Hans: 查询告警事件
+    zh_Hans: 查询故障事件
 description:
   human:
     en_US: Query alert events
-    zh_Hans: 查询告警事件
+    zh_Hans: 查询故障事件
   llm: Query alert events
 display:
   type: alert

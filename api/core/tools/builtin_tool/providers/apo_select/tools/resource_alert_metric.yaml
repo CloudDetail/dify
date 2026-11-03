@@ -3,7 +3,7 @@ identity:
   author: APO
   label:
     en_US: Resource alert metric
-    zh_Hans: 查询资源告警指标
+    zh_Hans: 查询资源故障指标
 description:
   human:
     en_US: Query metrics with built-in resource alert semantics

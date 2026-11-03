@@ -3,11 +3,11 @@ identity:
   author: APO
   label:
     en_US: Get alert report url
-    zh_Hans: 获取告警分析报告链接
+    zh_Hans: 获取故障分析报告链接
 description:
   human:
     en_US: Get alert report url
-    zh_Hans: 获取告警分析报告链接
+    zh_Hans: 获取故障分析报告链接
   llm: Get alert report url
 display:
   type: report_url
@@ -19,7 +19,7 @@ parameters:
     required: true
     label:
       en_US: alertEventId
-      zh_Hans: 告警事件ID
+      zh_Hans: 故障事件ID
       pt_BR: alertEventId
     human_description:
       en_US: alertEventId

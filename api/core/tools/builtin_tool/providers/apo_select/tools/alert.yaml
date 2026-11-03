@@ -3,12 +3,12 @@ identity:
   author: APO
   label:
     en_US: Query the entry service alert events
-    zh_Hans: 查询入口服务告警事件
+    zh_Hans: 查询入口服务故障事件
     pt_BR: Query the entry service alert events
 description:
   human:
     en_US: Query the entry service alert events
-    zh_Hans: 查询入口服务告警事件
+    zh_Hans: 查询入口服务故障事件
     pt_BR: Query the entry service alert events
   llm: Query the entry service alert events
 display:

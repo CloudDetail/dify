@@ -3,12 +3,12 @@ identity:
   author: APO
   label:
     en_US: alert_associate
-    zh_Hans: 关联拓扑和告警数据
+    zh_Hans: 关联拓扑和故障数据
     pt_BR: alert_associate
 description:
   human:
     en_US: A tool for alert_associate
-    zh_Hans: 关联拓扑和告警数据, 用于大模型推理
+    zh_Hans: 关联拓扑和故障数据, 用于大模型推理
     pt_BR: A tool for alert_associate
   llm: A tool for alert_associate
 parameters:
@@ -34,7 +34,7 @@ parameters:
       pt_BR: alertData
     human_description:
       en_US: alertData
-      zh_Hans: 入口服务告警事件数据
+      zh_Hans: 入口服务故障事件数据
       pt_BR: alertData
     llm_description: alert data 
     form: llm

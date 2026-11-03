@@ -3,12 +3,12 @@ identity:
   author: APO
   label:
     en_US: Generate alert analysis report
-    zh_Hans: 生成告警分析报告
+    zh_Hans: 生成故障分析报告
     pt_BR: Generate alert analysis report
 description:
   human:
     en_US: Generate alert analysis report
-    zh_Hans: 生成告警分析报告
+    zh_Hans: 生成故障分析报告
     pt_BR: Query the entry service topology
   llm: Generate alert analysis report
 display:
@@ -47,11 +47,11 @@ parameters:
     required: true
     label:
       en_US: overview
-      zh_Hans: 告警事件总览
+      zh_Hans: 故障事件总览
       pt_BR: overview 
     human_description:
       en_US: overview
-      zh_Hans: 告警事件总览
+      zh_Hans: 故障事件总览
       pt_BR: overview
     llm_description: overview
     form: llm

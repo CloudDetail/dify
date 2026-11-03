@@ -765,11 +765,13 @@ class ToolManager:
 
     @classmethod
     def generate_builtin_tool_icon_url(cls, provider_id: str) -> str:
+        icon_version = "?v=apo-tools-20261022" if provider_id in {"apo_select", "apo_analysis", "apo_rule"} else ""
         return (
             dify_config.CONSOLE_API_URL
             + "/console/api/workspaces/current/tool-provider/builtin/"
             + provider_id
             + "/icon"
+            + icon_version
         )
 
     @classmethod
