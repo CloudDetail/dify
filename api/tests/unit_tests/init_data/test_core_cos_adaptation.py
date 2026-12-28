@@ -113,6 +113,7 @@ def test_thread_evidence_preserves_windows_and_thread_identity(monkeypatch):
     for i, (metric, start, end, labels, tenant) in enumerate(calls[:8]):
         assert metric.endswith("北极星指标（线程） - 告警有效性一分钟增量")
         assert (start, end) == ((START, END) if i < 4 else (START - 3600000000, START))
+        assert labels["type"] == ("net", "epoll_net", "cpu", "runq")[i % 4]
         assert labels["namespace"] == "ns"
         assert labels["pod"] == "p"
         assert tenant == "tenant-a"

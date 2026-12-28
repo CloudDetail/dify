@@ -28,7 +28,8 @@ class InstanceEvidenceTool(BuiltinTool):
             # 原算法比较当前窗口与开始前一小时；不能改为昨日或等长窗口。
             for period, left, right in [("current", start, end), ("history", start - 3_600_000_000, start)]:
                 ebpf[period] = {}
-                for kind, metric in [("net", "Net"), ("epoll", "Epoll"), ("cpu", "OnCPU"), ("runq", "Runqueue")]:
+                # epoll 是工作流字段；网络 Epoll 等待在采集端的 type 为 epoll_net。
+                for kind, metric_type in (("net", "net"), ("epoll", "epoll_net"), ("cpu", "cpu"), ("runq", "runq")):
                     ebpf[period][kind] = asdict(
                         query_metric(
                             "Thread Polaris Metrics - 北极星指标（线程） - 告警有效性一分钟增量",
@@ -38,7 +39,7 @@ class InstanceEvidenceTool(BuiltinTool):
                             labels={
                                 **{k: v or ".*" for k, v in labels.items()},
                                 "namespace": item["namespace"] or ".*",
-                                "type": kind,
+                                "type": metric_type,
                             },
                             tenant_id=p["tenantId"],
                         )

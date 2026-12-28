@@ -699,7 +699,7 @@ workflow:
     - data:
         isInIteration: false
         sourceType: code
-        targetType: variable-aggregator
+        targetType: code
       id: 1744339618961-source-1744627472534-target
       selected: false
       source: '1744339618961'
@@ -710,7 +710,7 @@ workflow:
       zIndex: 0
     - data:
         isInIteration: false
-        sourceType: variable-aggregator
+        sourceType: code
         targetType: end
       id: 1744627472534-source-1744343454355-target
       selected: false
@@ -6372,7 +6372,109 @@ workflow:
       type: custom
       width: 244
     - data:
-        code: "import json\n\n\n\n\n\nDEBUG_OUTPUT = False\n\n\nclass Utils:\n    @staticmethod\n    def get_step(start_time: int, end_time: int) -> dict:\n        time_diff = end_time - start_time\n\n        SECOND = 1000000  # microseconds\n        MINUTE = 60 * SECOND\n        HOUR = 60 * MINUTE\n\n        step = SECOND  # default step is 1 second\n        stepStr = \"1s\"\n        if time_diff <= 15 * MINUTE:\n            step = 30 * SECOND\n            stepStr = \"30s\"\n        elif time_diff <= 30 * MINUTE:\n            step = 1 * MINUTE\n            stepStr = \"1m\"\n        elif time_diff <= 1 * HOUR:\n            step = 2 * MINUTE\n            stepStr = \"2m\"\n        elif time_diff <= 1.5 * HOUR:\n            step = 3 * MINUTE\n            stepStr = \"3m\"\n        elif time_diff <= 3 * HOUR:\n            step = 6 * MINUTE\n            stepStr = \"6m\"\n        elif time_diff <= 6 * HOUR:\n            step = 12 * MINUTE\n            stepStr = \"12m\"\n        elif time_diff <= 12 * HOUR:\n            step = 24 * MINUTE\n            stepStr = \"24m\"\n        elif time_diff <= 15 * HOUR:\n            step = 30 * MINUTE\n            stepStr = \"30m\"\n        elif time_diff <= 30 * HOUR:\n            step = 1 * HOUR\n            stepStr = \"1h\"\n        else:\n            step = ((time_diff + 30 * SECOND - 1) // (30 * SECOND)) * SECOND\n            custom = (time_diff + 30 * SECOND - 1) // (30 * SECOND)\n            stepStr = f\"{custom}s\"\n\n        return {\n            \"step\": step,\n            \"stepStr\": stepStr,\n        }\n\n    @staticmethod\n    def get_avg(data_json) -> dict:\n        results = data_json[\"data\"][\"result\"]\n\n        stats = {}\n\n        for entry in results:\n            tid_key = entry[\"metric\"][\"tid_key\"]\n            values = [float(value[1]) for value in entry[\"values\"]]\n\n            stats[tid_key] = {\n                \"avg\": sum(values) / len(values),\n            }\n\n        return stats\n\n    @staticmethod\n    def extract_values(thread_data: dict):\n        return [float(item[1]) for item in thread_data[\"values\"]]\n\n    @staticmethod\n    def extract_rtt_values(rtt_data):\n        \"\"\"从RTT数据中提取时间戳和值\"\"\"\n        chart_data = rtt_data[\"chart\"][\"chartData\"]\n        return [v for v in chart_data.values() if v is not None]\n\n    @staticmethod\n    def net_rtt_trend_analysis(current_metrics: dict, pid: str) -> dict:\n        rtt_threshold = 0.05\n        majority_point_threshold = 0.5\n\n        num_rtt_sets = len(current_metrics[\"result\"][\"timeseries\"])\n        anomalous_rtt_sets = 0\n        rtt_details = {}\n\n        for item in current_metrics[\"result\"][\"timeseries\"] or []:\n            if item[\"labels\"][\"pid\"] != pid:\n                continue\n            legend = item[\"legend\"]\n            points = Utils.extract_rtt_values(item)\n            num_points = len(points)\n\n            # 统计高于阈值的点数\n            exceed_count = sum(1 for p in points if p > rtt_threshold)\n            exceed_ratio = exceed_count / num_points if num_points else 0  # 超过阈值的比例\n\n            # 判断是否“大多数情况”异常\n            is_anomaly = exceed_ratio >= majority_point_threshold\n            if is_anomaly:\n                anomalous_rtt_sets += 1\n\n            rtt_details[legend] = {\n                \"points\": points,\n                \"exceed_count\": exceed_count,\n                \"exceed_ratio\": exceed_ratio,\n                \"is_anomaly\": is_anomaly,\n            }\n\n        # 判断大部分RTT数据集是否异常\n        anomaly_ratio = anomalous_rtt_sets / num_rtt_sets if num_rtt_sets > 0 else 0\n        is_majority_anomalous = False\n        if anomalous_rtt_sets != 0:\n            is_majority_anomalous = True\n\n        result = {\n            \"total\": num_rtt_sets,\n            \"anomalous\": anomalous_rtt_sets,\n            \"anomaly_ratio\": anomaly_ratio,\n            \"details\": rtt_details,\n        }\n        return {\"abnormal\": is_majority_anomalous, \"result\": result}\n\n    @staticmethod\n    def thread_polaris_trend_analysis(current_metrics: dict, avg_metrics: dict) -> dict:\n        exceed_threshold = 20\n        majority_point_threshold = 0.5\n        majority_thread_threshold = 0.4\n\n        thread_details = {}\n        anomalous_threads = 0\n        num_threads = len(current_metrics[\"data\"][\"result\"])\n\n        for item in current_metrics[\"data\"][\"result\"] or []:\n            tid_key = item[\"metric\"][\"tid_key\"]\n            points = Utils.extract_values(item)\n            num_points = len(points)\n            avg = avg_metrics.get(tid_key, {}).get(\"avg\", 0)\n            # 计算每个点相对于历史均值的百分比变化\n            if avg != 0:\n                percent_changes = [(p - avg) / avg * 100 for p in points]\n            else:\n                percent_changes = [float(\"inf\") for _ in range(num_points)]\n\n            # 统计高于均值且超过exceed_threshold的点数\n            exceed_count = sum(1 for pc in percent_changes if pc > exceed_threshold)\n            exceed_ratio = exceed_count / num_points if num_points else 0  # 超过阈值的比例\n\n            # 判断是否“大多数情况”异常升高\n            is_anomaly_increase = exceed_ratio >= majority_point_threshold\n            if avg == 0:\n                is_anomaly_increase = False\n            if is_anomaly_increase:\n                anomalous_threads += 1\n\n            thread_details[tid_key] = {\n                \"points\": points,\n                \"historical_avg\": avg,\n                \"exceed_count\": exceed_count,\n                \"exceed_ratio\": exceed_ratio,\n                \"percent_changes\": percent_changes,\n                \"is_anomaly\": is_anomaly_increase,\n            }\n        \n        if num_threads == 0:\n            anomaly_ratio = 0\n        else:\n            anomaly_ratio = anomalous_threads / num_threads\n\n        is_majority_anomalous = anomaly_ratio >= majority_thread_threshold\n\n        result = {\n            \"total\": num_threads,\n            \"anomalous\": anomalous_threads,\n            \"anomaly_ratio\": anomaly_ratio,\n            \"details\": thread_details,\n        }\n\n        return {\n            \"abnormal\": is_majority_anomalous,\n            \"result\": result,\n        }\n\n    @staticmethod\n    def display_polaris_trend_analysis(analysis_dit: dict, type: str) -> str:\n        is_majority_anomalous = analysis_dit.get(\"abnormal\", False)\n        result = analysis_dit.get(\"result\", {})\n        output = []\n        output.append(f\"\\n{type}线程耗时异常升高分析:\")\n        output.append(f\"大部分线程异常升高: {is_majority_anomalous}\")\n        output.append(\n            f\"异常线程比例: {result['anomaly_ratio']:.2%} ({result['anomalous']}/{result['total']})\"\n        )\n        if not is_majority_anomalous:\n            return \"\\n\".join(output)\n        for thread_id, details in result[\"details\"].items():\n            if details[\"historical_avg\"] == 0:\n                continue\n            output.append(\n                f\"{thread_id}: 历史均值={details.get('historical_avg', 0):.2f}, \"\n                f\"超过历史均值20%的点数={details['exceed_count']}/{len(details['points'])} ({details['exceed_ratio']:.2%}), \"\n                f\"是否异常升高={details['is_anomaly']}\"\n            )\n\n        return \"\\n\".join(output)\n\n    @staticmethod\n    def display_rtt_trend_analysis(analysis_dit: dict, type: str) -> str:\n        is_majority_anomalous = analysis_dit.get(\"abnormal\", False)\n        result = analysis_dit.get(\"result\", {})\n        output = []\n        output.append(f\"\\n{type}异常分析:\")\n        output.append(f\"是否存在异常网络RTT: {is_majority_anomalous}\")\n        if not is_majority_anomalous:\n            output.append(\"所有对外网络RTT均为正常范围（低于50ms）\")\n            return \"\\n\".join(output)\n        for thread_id, details in result[\"details\"].items():\n            output.append(\n                f\"{thread_id}: RTT阈值=50ms, \"\n                f\"超过阈值的点数={details['exceed_count']}/{len(details['points'])} ({details['exceed_ratio']:.2%}), \"\n                f\"是否异常升高={details['is_anomaly']}\"\n            )\n\n        return \"\\n\".join(output)\n\n\ndef get_pod_info(arg: dict) -> list:\n    timeseries = arg[\"result\"][\"timeseries\"]\n\n    seen = set()\n    pod_info = []\n\n    for item in timeseries:\n        labels = item[\"labels\"]\n        namespace = labels.get(\"namespace\", \"\")\n        pod = labels.get(\"pod\", \"\")\n        pid = labels.get(\"pid\", \"\")\n\n        if pid == \"1\" or pod == \"\":\n            continue\n        unique_key = (namespace, pod, pid)\n\n        if unique_key not in seen:\n            seen.add(unique_key)\n            info = {\"namespace\": namespace, \"pod\": pod, \"pid\": pid}\n            pod_info.append(info)\n    return pod_info\n\n\ndef get_service_instances(start, end, service):\n    return _CONTEXT.get(\"data\", [])\n\n\ndef get_pod_rtt(start, end, namespace, pod):\n    return {\"result\": _INSTANCE.get(\"ebpf\", {}).get(\"rtt\", {}).get(\"data\", {\"timeseries\": []})}\n\n\ndef get_thread_metrics(start, end, namespace, pod, type):\n    period = \"current\" if end == _END else \"history\"\n    metric = _INSTANCE.get(\"ebpf\", {}).get(period, {}).get(type, {})\n    rows = []\n    for series in metric.get(\"data\", {}).get(\"timeseries\", []):\n        labels = series.get(\"labels\", {})\n        tid = labels.get(\"tid_key\")\n        values = [[k,v] for k,v in series.get(\"chart\", {}).get(\"chartData\", {}).items() if v is not None]\n        if tid is not None and values:\n            rows.append({\"metric\": {**labels, \"tid_key\": str(tid)}, \"values\": values})\n    return {\"data\": {\"result\": rows}}\n\n\ndef polaris_trend_analysis(\n    start: int, end: int, namespace: str, pod: str, type: str\n) -> dict:\n    hour = 3600 * 1000000\n    current = get_thread_metrics(\n        start,\n        end,\n        namespace,\n        pod,\n        type,\n    )\n    avg = Utils.get_avg(\n        get_thread_metrics(\n            start - hour,\n            start,\n            namespace,\n            pod,\n            type,\n        )\n    )\n    result = Utils.thread_polaris_trend_analysis(current, avg)\n    check = result.get(\"abnormal\", False)\n    conclusion = Utils.display_polaris_trend_analysis(result, type)\n    return {\n        \"abnormal\": check,\n        \"conclusion\": conclusion,\n    }\n\n\ndef net_rtt_trend_analysis(\n    start: int, end: int, namespace: str, pod: str, pid: str\n) -> dict:\n    rtt = get_pod_rtt(\n        start,\n        end,\n        namespace,\n        pod,\n    )\n    res = Utils.net_rtt_trend_analysis(rtt, pid)\n    check = res.get(\"abnormal\", False)\n    conclusion = Utils.display_rtt_trend_analysis(res, \"rtt\")\n    return {\n        \"abnormal\": check,\n        \"conclusion\": conclusion,\n    }\n\n\ndef check_dependency(start: int, end: int, namespace: str, pod: str) -> dict:\n    \"\"\"\n    net, epoll\n    \"\"\"\n    net_check = polaris_trend_analysis(start, end, namespace, pod, \"net\")\n    epoll_check = polaris_trend_analysis(start, end, namespace, pod, \"epoll\")\n    return {\n        \"abnormal\": net_check.get(\"abnormal\", False)\n        or epoll_check.get(\"abnormal\", False),\n        \"conclusion\": net_check.get(\"conclusion\", \"\")\n        + epoll_check.get(\"conclusion\", \"\"),\n    }\n\n\ndef check_self_infra(start: int, end: int, namespace: str, pod: str, pid: str):\n    \"\"\"\n    cpu, runq, rtt\n    \"\"\"\n    cpu_check = polaris_trend_analysis(start, end, namespace, pod, \"cpu\")\n    runq_check = polaris_trend_analysis(start, end, namespace, pod, \"runq\")\n    rtt_check = net_rtt_trend_analysis(start, end, namespace, pod, pid)\n    return {\n        \"abnormal\": cpu_check.get(\"abnormal\", False)\n        or runq_check.get(\"abnormal\", False)\n        or rtt_check.get(\"abnormal\", False),\n        \"conclusion\": cpu_check.get(\"conclusion\", \"\")\n        + runq_check.get(\"conclusion\", \"\")\n        + rtt_check.get(\"conclusion\", \"\"),\n    }\n\n\ndef analyze_instance(start: int, end: int, namespace: str, pod: str, pid: str) -> dict:\n    dep_check = check_dependency(\n        start,\n        end,\n        namespace,\n        pod,\n    )\n    output = \"\"\n    check = True\n    if not dep_check.get(\"abnormal\", False):\n        output += \"\\n结论：对外调用耗时正常，是自身问题, 不可以忽略\"\n        return {\n        \"abnormal\": False,\n        \"conclusion\": dep_check.get(\"conclusion\", \"\")\n        + output,\n        }\n\n    infra_check = check_self_infra(\n        start,\n        end,\n        namespace,\n        pod,\n        pid,\n    )\n    check \n    if infra_check.get(\"abnormal\", False):\n        output += \"\\n结论：对外调用耗时异常，同时应用程序自身耗时也异常, 故障不可忽略\"\n        check = False\n    else:\n        output += \"\\n结论：对外调用耗时异常，但是自身应用正常，可以忽略该故障\"\n        check = True\n\n    return {\n        \"abnormal\": check,\n        \"conclusion\": dep_check.get(\"conclusion\", \"\")\n        + infra_check.get(\"conclusion\", \"\")\n        + output,\n    }\n\n\n\n\n\ndef main(service: str, start: int, end: int, evidence: str) -> dict:\n    global _CONTEXT, _INSTANCE, _END\n    _CONTEXT, _END = json.loads(evidence), end\n    items = get_service_instances(start, end, service)\n    if not items:\n        return {\"abnormal\": \"unknown\", \"conclusion\": \"实例查询无数据或失败，无法执行依赖与自身分析：\" + str(_CONTEXT.get(\"error\", \"\"))}\n    decisions, output = [], []\n    for item in items:\n        _INSTANCE = item\n        # 原判断需要四类线程的当前及前一小时样本，并需要 RTT；缺失不能当正常。\n        ready = all(get_thread_metrics(start if period == \"current\" else start-3600000000,\n            end if period == \"current\" else start, \"\", \"\", kind)[\"data\"][\"result\"]\n            for period in (\"current\", \"history\") for kind in (\"net\", \"epoll\", \"cpu\", \"runq\"))\n        if not ready or not get_pod_rtt(start,end,\"\",\"\")[\"result\"].get(\"timeseries\"):\n            decisions.append(\"unknown\")\n            output.append(\"实例 \" + str(item.get(\"instanceId\", \"\")) + \" 缺少依赖判断所需 eBPF 数据，不能判断可忽略\")\n            continue\n        res = analyze_instance(start,end,item.get(\"namespace\",\"\"),item.get(\"podName\",\"\"),str(item.get(\"pid\",\"\")))\n        decisions.append(str(res[\"abnormal\"]).lower())\n        output.append(res[\"conclusion\"])\n    verdict = \"false\" if \"false\" in decisions else \"unknown\" if \"unknown\" in decisions else \"true\"\n    return {\"abnormal\": verdict, \"conclusion\": \"\\n\".join(output)}\n"
+        code: |
+          import json
+          import math
+
+
+          def series(metric):
+              data = metric.get("data") or {}
+              error = metric.get("error") or data.get("reason")
+              if error:
+                  return [], "数据源不支持该指标" if "unsupported metric name" in str(error) else "查询失败"
+              rows = data.get("timeseries") or []
+              return rows, "" if rows else "无样本"
+
+
+          def points(row):
+              values = (row.get("chart") or {}).get("chartData") or {}
+              return [v for v in values.values() if type(v) in (int, float) and math.isfinite(v)]
+
+
+          def thread_key(row):
+              labels = row.get("labels") or {}
+              tid = labels.get("tid_key")
+              if tid not in (None, ""):
+                  return (labels.get("container_id"), labels.get("pid"), str(tid))
+
+
+          def thread_trend(ebpf, kind):
+              current, cur_issue = series((ebpf.get("current") or {}).get(kind) or {})
+              history, hist_issue = series((ebpf.get("history") or {}).get(kind) or {})
+              gaps = [period + issue for period, issue in (("当前窗", cur_issue), ("历史窗", hist_issue)) if issue]
+              if gaps:
+                  return None, "、".join(gaps)
+              baseline = {}
+              for row in history:
+                  key, vals = thread_key(row), points(row)
+                  if key is not None and vals:
+                      baseline.setdefault(key, []).extend(vals)
+              raised = comparable = 0
+              for row in current:
+                  vals, past = points(row), baseline.get(thread_key(row))
+                  if not vals or not past:
+                      continue
+                  avg = sum(past) / len(past)
+                  if avg == 0 and any(vals):  # 无法计算非零耗时相对零基线的涨幅
+                      continue
+                  comparable += 1
+                  if avg and sum((v - avg) / avg > 0.2 for v in vals) >= len(vals) * 0.5:
+                      raised += 1
+              # 保留原 40% 阈值；不可比较的线程既不是正常也不是异常。
+              total = len(current)
+              state = (True if raised >= total * 0.4 else
+                       False if raised + total - comparable < total * 0.4 else None)
+              return state, f"当前 {total} 条线程序列，可比 {comparable} 条，异常升高 {raised} 条"
+
+
+          def rtt_trend(ebpf, pid):
+              rows, issue = series(ebpf.get("rtt") or {})
+              if issue:
+                  return None, issue
+              if not pid:
+                  return None, "无宿主机 PID，不能匹配实例 RTT"
+              samples = [points(r) for r in rows if str((r.get("labels") or {}).get("pid", "")) == str(pid)]
+              if any(v and sum(p > 0.05 for p in v) >= len(v) * 0.5 for v in samples):
+                  return True, "存在 RTT 超过 50ms 的异常序列"
+              if not samples or not all(samples):
+                  return None, "缺少匹配 PID 的有效 RTT 样本"
+              return False, "匹配实例的 RTT 未达异常阈值"
+
+
+          def analyze(item):
+              ebpf = item.get("ebpf") or {}
+              name = item.get("podName") or item.get("instanceId") or "未知"
+              if ebpf.get("status") == "unresolved_instance" or item.get("identityStatus") == "unresolved":
+                  return "unknown", f"实例 {name}：未关联到 eBPF 采集对象，暂无归因建议。"
+              trends = {k: thread_trend(ebpf, k) for k in ("net", "epoll", "cpu", "runq")}
+              trends["RTT"] = rtt_trend(ebpf, item.get("pid"))
+              details = [f"实例 {name}"]
+              for kind, (state, note) in trends.items():
+                  label = "证据不足" if state is None else "异常" if state else "未达异常阈值"
+                  details.append(f"{kind}：{label}（{note}）")
+              dep = [trends[k][0] for k in ("net", "epoll")]
+              own = [trends[k][0] for k in ("cpu", "runq", "RTT")]
+              if True in own:
+                  verdict, reason = "false", "自身或基础设施指标异常，建议优先排查实例和基础设施"
+              elif all(v is False for v in dep):
+                  verdict, reason = "false", "对外调用耗时未达异常阈值，建议继续排查应用自身耗时"
+              elif True in dep and all(v is False for v in own):
+                  verdict, reason = "true", "对外调用耗时异常，自身及基础设施指标未达异常阈值，建议优先排查下游依赖"
+              else:
+                  verdict, reason = "unknown", "现有证据不足以区分下游依赖与应用自身问题"
+              return verdict, "\n".join(details + ["排查建议：" + reason])
+
+
+          def main(service: str, start: int, end: int, evidence: str) -> dict:
+              context = json.loads(evidence)
+              results = [analyze(item) for item in context.get("data") or []]
+              if not results:
+                  return {"abnormal": "unknown", "conclusion": "实例查询无数据或失败，无法执行依赖与自身分析：" + str(context.get("error") or "")}
+              if context.get("complete") is False:
+                  results.append(("unknown", "服务实例查询不完整，不能排除未返回实例的故障。"))
+              decisions, details = zip(*results)
+              verdict = "false" if "false" in decisions else "unknown" if "unknown" in decisions else "true"
+              return {"abnormal": verdict, "conclusion": "\n".join(details)}
         code_language: python3
         desc: ''
         outputs:
@@ -6404,12 +6506,12 @@ workflow:
         desc: ''
         outputs:
         - value_selector:
-          - '1744339618961'
+          - '1744599772545'
           - abnormal
           variable: text
         - value_selector:
-          - "1744339618961"
-          - "conclusion"
+          - "1744627472534"
+          - "output"
           variable: output
         selected: false
         title: 结束 3
@@ -6530,15 +6632,22 @@ workflow:
       width: 244
     - data:
         desc: ''
-        output_type: string
+        code: |
+          def main(trend: str, advice: str) -> dict:
+              return {"output": trend.rstrip() + "\n\n依赖与自身耗时分析（排查建议）：\n" + advice}
+        code_language: python3
+        outputs:
+          output:
+            children: null
+            type: string
         selected: false
-        title: 变量聚合器 4
-        type: variable-aggregator
+        title: 汇总延时有效性结论与排查建议
+        type: code
         variables:
-        - - '1744599772545'
-          - conclusion
-        - - '1744339618961'
-          - conclusion
+        - variable: trend
+          value_selector: ['1744599772545', conclusion]
+        - variable: advice
+          value_selector: ['1744339618961', conclusion]
       height: 131
       id: '1744627472534'
       position:
